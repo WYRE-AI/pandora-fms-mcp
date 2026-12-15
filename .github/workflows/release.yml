@@ -15,6 +15,7 @@ jobs:
       packages: write
       id-token: write
       security-events: write
+      actions: read # Security Scan: SARIF upload reads run metadata (caller requirement of 85387ad)
     uses: WYRE-AI/reusable-workflows/.github/workflows/mcp-server-release.yml@85387ad9e5f2038d362ad95d00eb97e737b0f5f9
     with:
       server-name: pandora-fms-mcp
