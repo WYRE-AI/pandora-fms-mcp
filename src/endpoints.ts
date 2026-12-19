@@ -206,10 +206,13 @@ const SCHEMAS = {
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** Build a string parameter specification. */
 const str = (description: string, optional = false, extra: Partial<ParamSpec> = {}): ParamSpec =>
   ({ type: "string", optional, description, ...extra });
+/** Build an integer parameter specification. */
 const int = (description: string, optional = false, extra: Partial<ParamSpec> = {}): ParamSpec =>
   ({ type: "integer", optional, description, ...extra });
+/** Build a boolean parameter specification. */
 const bool = (description: string, optional = false): ParamSpec =>
   ({ type: "boolean", optional, description });
 
@@ -230,6 +233,7 @@ const PAGING: Record<string, ParamSpec> = {
   sortDirection: { type: "string", optional: true, in: "query", enum: ["ASC", "DESC"], description: "Sort direction." },
 };
 
+/** Build a required integer parameter specification from a name and description. */
 const idParam = (name: string, description: string): Record<string, ParamSpec> => ({
   [name]: int(description, false, { minimum: 0 }),
 });

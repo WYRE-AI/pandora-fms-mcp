@@ -50,6 +50,23 @@ function* walk(dir) {
 const roots = process.argv.slice(2);
 if (roots.length === 0) roots.push('.');
 
+function findToolDefinitionBounds(source, matchIndex) {
+  const start = source.lastIndexOf("{", matchIndex);
+  let depth = 0;
+  let end = start + 1;
+  for (let index = start; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        end = index + 1;
+        break;
+      }
+    }
+  }
+  return [start, end];
+}
+
 let violations = 0;
 
 for (const root of roots) {
@@ -64,9 +81,10 @@ for (const root of roots) {
       if (SKIP_PATTERNS.some(p => p.test(lower))) continue;
       if (!DESTRUCTIVE_VERBS.some(v => lower.includes(v))) continue;
 
-      const window = src.slice(match.index, match.index + 1200);
-      const hasWarningPrefix = /⚠\s*(DESTRUCTIVE|HIGH-IMPACT)/.test(window);
-      const hasDestructiveHint = /destructiveHint\s*:\s*true|destructive\s*:\s*true/.test(window);
+      const [definitionStart, definitionEnd] = findToolDefinitionBounds(src, match.index);
+      const definition = src.slice(definitionStart, definitionEnd);
+      const hasWarningPrefix = /⚠\s*(DESTRUCTIVE|HIGH-IMPACT)/.test(definition);
+      const hasDestructiveHint = /destructiveHint\s*:\s*true|destructive\s*:\s*true/.test(definition);
 
       if (!hasWarningPrefix || !hasDestructiveHint) {
         violations++;

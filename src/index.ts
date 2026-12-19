@@ -64,10 +64,12 @@ const LOOPBACK_HOST = "127.0.0.1";
 /** Per-request credentials in gateway mode (no cross-tenant leakage). */
 const requestCredentials = new AsyncLocalStorage<PandoraCredentials>();
 
+/** Return whether the current transport is using gateway authentication. */
 function isGatewayAuth(): boolean {
   return process.env.MCP_TRANSPORT === "http" && (process.env.AUTH_MODE || "env").trim() === "gateway";
 }
 
+/** Resolve credentials for the current MCP request context. */
 function resolveRequestCredentials(): PandoraCredentials | { error: string } {
   const scoped = requestCredentials.getStore();
   if (scoped) return scoped;
@@ -90,11 +92,13 @@ const INSECURE_DEV_WARNING =
   "HTTP /mcp is starting with service-to-service authentication DISABLED, bound to 127.0.0.1 only. " +
   "Local development only; do not expose this port.";
 
+/** Log a fatal startup error and terminate the process. */
 function refuseStart(message: string): never {
   logger.error(message);
   process.exit(1);
 }
 
+/** Normalize an incoming header value to a trimmed string when present. */
 function headerValue(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }
@@ -262,6 +266,7 @@ async function handleMcpRequest(
   }
 }
 
+/** Start the MCP server using the stdio transport. */
 async function startStdioTransport(): Promise<void> {
   const server = createFreshServer();
   const transport = new StdioServerTransport();

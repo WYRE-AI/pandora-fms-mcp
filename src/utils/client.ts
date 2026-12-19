@@ -51,6 +51,7 @@ export function resolveBaseUrl(raw?: string): string {
   return value.replace(/\/+$/, "");
 }
 
+/** Resolve the configured Pandora API base URL. */
 export function getBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   return resolveBaseUrl(env.PANDORA_BASE_URL);
 }
@@ -80,6 +81,7 @@ export function getCredentials(
   return { token, baseUrl };
 }
 
+/** Redact bearer tokens and configured secrets from a message. */
 export function redactSecrets(text: string, secrets: string[]): string {
   const bearer = text.replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]");
   return secrets.reduce((acc, secret) => (secret ? acc.split(secret).join("[REDACTED]") : acc), bearer);
@@ -104,6 +106,7 @@ export function redactData(data: unknown, secrets: string[]): unknown {
   return data;
 }
 
+/** Build a normalized failed API response. */
 function errorResult(kind: NonNullable<ApiResult["error"]>["kind"], message: string): ApiResult {
   return { ok: false, error: { kind, message } };
 }
@@ -126,6 +129,7 @@ export function getAgent(): Agent | undefined {
 // Input validation
 // ---------------------------------------------------------------------------
 
+/** Validate a tool input against its endpoint parameter specification. */
 function checkType(name: string, spec: ParamSpec, value: unknown): void {
   const fail = (expected: string): never => {
     throw new InputError(`Invalid input "${name}": expected ${expected}.`);
@@ -177,6 +181,7 @@ export function validateArgs(endpoint: EndpointSpec, args: Record<string, unknow
 // API v2
 // ---------------------------------------------------------------------------
 
+/** Build a Pandora FMS API v2 request from validated tool arguments. */
 export function buildV2Request(
   endpoint: V2Endpoint,
   args: Record<string, unknown>,
@@ -218,6 +223,7 @@ export function buildV2Request(
 // Legacy api.php
 // ---------------------------------------------------------------------------
 
+/** Convert a supported scalar argument value to its string form. */
 function scalar(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "boolean") return value ? "1" : "0";
@@ -225,6 +231,7 @@ function scalar(value: unknown): string {
   throw new InputError("Unsupported input value.");
 }
 
+/** Reject the legacy positional-field separator in a value. */
 function rejectSeparator(name: string, value: string): string {
   if (value.includes(OTHER_SEPARATOR)) {
     throw new InputError(`Invalid input "${name}": the "|" character is not allowed (it is the legacy API field separator).`);
@@ -232,6 +239,7 @@ function rejectSeparator(name: string, value: string): string {
   return value;
 }
 
+/** Reject comma separators in a value. */
 function rejectComma(name: string, value: string): string {
   if (value.includes(",")) {
     throw new InputError(`Invalid input "${name}": the "," character is not allowed in values.`);
@@ -244,6 +252,7 @@ function checkValue(name: string, value: string): string {
   return rejectComma(name, rejectSeparator(name, value));
 }
 
+/** Expand a legacy `other` field into positional values. */
 function otherElements(field: OtherField, value: unknown): string[] {
   const name = field.param;
   if (value === undefined || value === null) {
@@ -353,6 +362,7 @@ export function legacyError(data: unknown): string | undefined {
 // Execution
 // ---------------------------------------------------------------------------
 
+/** Execute a Pandora endpoint and normalize transport, validation, and API errors. */
 export async function execute(
   endpoint: EndpointSpec,
   rawArgs: Record<string, unknown>,
@@ -387,7 +397,15 @@ export async function execute(
     return errorResult("http", `Pandora returned an unexpected redirect (status ${response.status}); redirects are not followed.`);
   }
 
-  const text = await response.text();
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const kind = response.status === 401 || response.status === 403 ? "auth" : "upstream";
+    return errorResult(kind, redactAndTruncate(`Pandora returned status ${response.status}: ${message}`, secrets));
+  }
+
   let data: unknown;
   try {
     data = JSON.parse(text);

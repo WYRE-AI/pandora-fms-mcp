@@ -120,4 +120,4 @@ Tools are tiered; `read` is the default. Tools marked `⚠ DESTRUCTIVE` change o
 
 ## Upstream license
 
-Pandora FMS open source (now Pandora Open, github.com/pandorafms/pandora-open) is licensed under GPL-2.0. This MCP is an independent MIT-licensed client that talks to it only over its HTTP APIs; no Pandora code is copied or linked, so GPL-2.0 does not reach it. The tool list was derived by reading the public source and swagger. The Enterprise edition is commercial; endpoints that are Enterprise-only may return errors on Pandora Open.
+Pandora FMS open source (now Pandora Open, github.com/pandorafms/pandora-open) is licensed under GPL-2.0. This MCP is an independent Apache-2.0-licensed client that talks to it only over its HTTP APIs; no Pandora code is copied or linked, so GPL-2.0 does not reach it. The tool list was derived by reading the public source and swagger. The Enterprise edition is commercial; endpoints that are Enterprise-only may return errors on Pandora Open.

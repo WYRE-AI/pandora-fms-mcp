@@ -3,6 +3,7 @@ import type { Tier } from "./utils/types.js";
 
 export const DEFAULT_TIERS: readonly Tier[] = ["read"];
 
+/** Return the tool tiers enabled through the PANDORA_TOOL_TIERS environment variable. */
 export function getEnabledTiers(env: NodeJS.ProcessEnv = process.env): readonly Tier[] {
   const raw = (env.PANDORA_TOOL_TIERS ?? "read").trim().toLowerCase();
   if (!raw) return [...DEFAULT_TIERS];
@@ -15,6 +16,7 @@ export function getEnabledTiers(env: NodeJS.ProcessEnv = process.env): readonly 
   return [...new Set(tiers)] as Tier[];
 }
 
+/** Return whether the named tool is enabled in the supplied tier set. */
 export function isToolEnabled(tool: string, enabledTiers: readonly Tier[]): boolean {
   const tier = TOOL_TIERS[tool]?.tier;
   if (!tier) return false;

@@ -333,6 +333,22 @@ describe("HTTP error handling, redirects and redaction", () => {
     expect(result).toMatchObject({ ok: false, error: { kind: "upstream" } });
     expect(result.error?.message).toContain("boom");
   });
+
+  it("preserves the vendor status and redacts read errors on failed body reads", async () => {
+    const mock = vi.fn(async () => ({
+      status: 500,
+      ok: false,
+      text: async () => {
+        throw new Error(`body read failed (Bearer ${TOKEN})`);
+      },
+    } as unknown as Response));
+    vi.stubGlobal("fetch", mock);
+    const result = await execute(endpoint("pandora_event_get"), { idEvent: 1 }, credentials);
+    expect(result.ok).toBe(false);
+    expect(result.error?.kind).toBe("upstream");
+    expect(result.error?.message).toContain("Pandora returned status 500:");
+    expect(result.error?.message).not.toContain(TOKEN);
+  });
 });
 
 describe("round-4 hardening", () => {
