@@ -65,7 +65,7 @@ const LOOPBACK_HOST = "127.0.0.1";
 const requestCredentials = new AsyncLocalStorage<PandoraCredentials>();
 
 function isGatewayAuth(): boolean {
-  return process.env.MCP_TRANSPORT === "http" && (process.env.AUTH_MODE || "env").trim() === "gateway";
+  return process.env.MCP_TRANSPORT === "http" && (process.env.AUTH_MODE || "gateway").trim() === "gateway";
 }
 
 function resolveRequestCredentials(): PandoraCredentials | { error: string } {
@@ -289,7 +289,7 @@ export async function startHttpTransport(): Promise<HttpServer> {
     logger.error(INSECURE_DEV_WARNING);
   }
   // SECURITY-REVIEW: auth mode selection. Anything other than env|gateway is refused.
-  const authMode = (process.env.AUTH_MODE || "env").trim();
+  const authMode = (process.env.AUTH_MODE || "gateway").trim();
   if (authMode !== "env" && authMode !== "gateway") {
     refuseStart(`Refusing to start HTTP transport: AUTH_MODE must be "env" or "gateway" (got "${authMode}").`);
   }

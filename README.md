@@ -38,7 +38,7 @@ MCP_TRANSPORT=stdio
 | `PANDORA_API_TOKEN` | Per-user API token (env mode). |
 | `PANDORA_TOOL_TIERS` | Comma-separated tiers to expose: `read`, `write`, `admin`. Default `read`. |
 | `PANDORA_CA_CERT_FILE` | Optional PEM CA bundle for a private CA. |
-| `AUTH_MODE` | `env` (default) or `gateway` (HTTP only). |
+| `AUTH_MODE` | `gateway` (HTTP default) or `env` (stdio default; must be set explicitly on HTTP to use process env credentials). |
 | `MCP_TRANSPORT` | `stdio` (default) or `http`. |
 | `MCP_HTTP_PORT` / `MCP_HTTP_HOST` | HTTP listen port / host (defaults 8080 / 127.0.0.1). |
 | `CONDUIT_S2S_SECRET` | Gateway service-to-service secret; required for HTTP, at least 32 characters, known placeholders are rejected (startup fails). `MCP_ALLOW_INSECURE_DEV=1` permits an empty secret on loopback only. |
