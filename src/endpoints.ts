@@ -800,6 +800,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     op2: "planned_downtimes_created",
     tier: "write",
     description: "Create a planned downtime (legacy set/planned_downtimes_created). Dates use MM-DD-YYYY, times HH:MM:SS.",
+    destructive: true,
     params: {
       name: str("Downtime name."),
       description: str("Description.", true),
@@ -851,6 +852,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     op2: "planned_downtimes_add_agents",
     tier: "write",
     description: "Add agents to a planned downtime (legacy set/planned_downtimes_add_agents).",
+    destructive: true,
     params: {
       id_downtime: int("Planned downtime id.", false, { minimum: 0 }),
       agent_ids: { type: "array", items: { type: "integer" }, description: "Agent ids to add." },
@@ -875,6 +877,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     op2: "update_agent_field",
     tier: "write",
     description: "Update fields of an agent (legacy set/update_agent_field). Neither field names nor values may contain \",\"; no value may contain \"|\".",
+    destructive: true,
     params: {
       agent: str("Agent id (or alias when use_alias is true)."),
       use_alias: bool("Treat agent as an alias.", true),

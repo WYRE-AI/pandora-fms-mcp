@@ -102,10 +102,10 @@ Tools are tiered; `read` is the default. Tools marked `⚠ DESTRUCTIVE` change o
 | `pandora_module_alerts_enable` | write | Enable all the alerts of one module (legacy set/enable_module_alerts). |
 | `pandora_module_alerts_disable` | admin | ⚠ DESTRUCTIVE Disable all the alerts of one module; no alerts will fire for it until re-enabled (legacy set/disable_module_alerts). |
 | `pandora_agent_enabled_set` | write | ⚠ DESTRUCTIVE Enable or disable an agent (legacy set/enable_disable_agent). disabled=true stops the agent from being monitored. |
-| `pandora_downtime_create` | write | Create a planned downtime (legacy set/planned_downtimes_created). Dates use MM-DD-YYYY, times HH:MM:SS. |
-| `pandora_downtime_agents_add` | write | Add agents to a planned downtime (legacy set/planned_downtimes_add_agents). |
+| `pandora_downtime_create` | write | ⚠ DESTRUCTIVE Create a planned downtime (legacy set/planned_downtimes_created). Dates use MM-DD-YYYY, times HH:MM:SS. |
+| `pandora_downtime_agents_add` | write | ⚠ DESTRUCTIVE Add agents to a planned downtime (legacy set/planned_downtimes_add_agents). |
 | `pandora_downtime_stop` | write | Stop a running planned downtime (legacy set/stop_downtime). |
-| `pandora_agent_field_update` | write | Update fields of an agent (legacy set/update_agent_field). Neither field names nor values may contain ","; no value may contain "\|". |
+| `pandora_agent_field_update` | write | ⚠ DESTRUCTIVE Update fields of an agent (legacy set/update_agent_field). Neither field names nor values may contain ","; no value may contain "\|". |
 | `pandora_agent_delete` | admin | ⚠ DESTRUCTIVE Permanently delete an agent by name, with all its modules and data (legacy set/delete_agent). This cannot be undone. |
 | `pandora_module_delete` | admin | ⚠ DESTRUCTIVE Permanently delete a module and its data, given agent and module name (legacy set/delete_module). Use simulate=true for a dry run. This cannot be undone. |
 | `pandora_downtime_delete` | admin | ⚠ DESTRUCTIVE Permanently delete a planned downtime (legacy set/planned_downtimes_deleted). This cannot be undone. |
