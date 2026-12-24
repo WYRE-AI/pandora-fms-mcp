@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { request } from "node:http";
+import { connect } from "node:net";
 import { isLoopbackBindHost, resolveS2sSecret, startHttpTransport } from "../index.js";
 
 // Obviously fake, not a real secret.
@@ -118,5 +119,28 @@ describe("request body limit", () => {
     const init = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
     const res = await send(port, { body: init, headers: { Accept: "application/json, text/event-stream" } });
     expect(res.status).toBe(200);
+  });
+});
+
+describe("malformed request target", () => {
+  function rawSend(port: number, target: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const socket = connect(port, "127.0.0.1", () => socket.write(`GET ${target} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`));
+      let data = "";
+      socket.on("data", (c) => (data += c));
+      socket.on("end", () => resolve(data));
+      socket.on("error", reject);
+      socket.setTimeout(2000, () => socket.destroy(new Error("timed out waiting for a response")));
+    });
+  }
+  it("answers 400 to a malformed request target and keeps serving", async () => {
+    const port = await start({ MCP_ALLOW_INSECURE_DEV: "1", AUTH_MODE: "env" });
+    for (const target of ["//h:99999/", "//["]) {
+      const reply = await rawSend(port, target);
+      expect(reply.split("\r\n")[0], target).toBe("HTTP/1.1 400 Bad Request");
+      expect(reply).toContain(JSON.stringify({ error: "Bad request" }));
+    }
+    // The listener is still alive after the malformed requests.
+    expect((await send(port, { path: "/health", method: "GET" })).status).toBe(200);
   });
 });
