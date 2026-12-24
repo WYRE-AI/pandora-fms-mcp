@@ -785,6 +785,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     op2: "enable_disable_agent",
     tier: "write",
     description: "Enable or disable an agent (legacy set/enable_disable_agent). disabled=true stops the agent from being monitored.",
+    destructive: true,
     params: {
       agent_id: str("Agent id."),
       disabled: bool("true disables the agent, false enables it."),
