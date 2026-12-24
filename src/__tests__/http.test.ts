@@ -108,13 +108,13 @@ describe("Host header check (DNS rebinding)", () => {
 
 describe("request body limit", () => {
   it("returns 413 for a declared or streamed body over 1 MiB, 400 for bad JSON", async () => {
-    const port = await start({ MCP_ALLOW_INSECURE_DEV: "1" });
+    const port = await start({ MCP_ALLOW_INSECURE_DEV: "1", AUTH_MODE: "env" });
     const big = JSON.stringify({ pad: "a".repeat(1024 * 1024 + 10) });
     expect((await send(port, { body: big })).status).toBe(413);
     expect((await send(port, { body: "not json" })).status).toBe(400);
   });
   it("accepts a body under the limit", async () => {
-    const port = await start({ MCP_ALLOW_INSECURE_DEV: "1" });
+    const port = await start({ MCP_ALLOW_INSECURE_DEV: "1", AUTH_MODE: "env" });
     const init = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
     const res = await send(port, { body: init, headers: { Accept: "application/json, text/event-stream" } });
     expect(res.status).toBe(200);
